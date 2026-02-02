@@ -9,6 +9,7 @@ DrugDiscov is a web application for AI-driven drug discovery and molecular optim
 - **UI Libraries**: Tailwind CSS, shadcn/ui components
 - **State Management**: React Query
 - **Routing**: React Router
+- **Secret**: heheh
 - **Icons**: Lucide React
 - **Charts & Visualizations**: Recharts (for analytics)
 
