@@ -1,163 +1,57 @@
+# DrugDiscov (front end)
 
-# DrugDiscov - AI-Powered Drug Discovery Platform
+DrugDiscov is the web front end for a drug-property prediction tool: a researcher signs in, creates a project around a target and a set of candidate molecules, and reads a report on a compound's physicochemical properties, drug-likeness, ADMET predictions and toxicity. It was built in March and April 2025 as part of a team project (Drug Testing AI).
 
-DrugDiscov is a web application for AI-driven drug discovery and molecular optimization. This platform enables researchers and pharmaceutical teams to create projects, generate and optimize molecules, and view detailed AI-generated reports on drug candidates.
+This repository contains the user interface. The pages run on sample data, and the prediction models are a separate part of the project.
 
-## Technology Stack
+## What's in the app
 
-- **Frontend**: React.js with TypeScript
-- **UI Libraries**: Tailwind CSS, shadcn/ui components
-- **State Management**: React Query
-- **Routing**: React Router
-- **Icons**: Lucide React
-- **Charts & Visualizations**: Recharts (for analytics)
+- Landing page with sign-in (email or Google)
+- Dashboard and project list
+- New project form: name, target protein, status, therapeutic area, collaborators, and desired molecule properties (solubility, binding affinity, toxicity, bioavailability)
+- Molecule generator and molecule optimization pages, which take a SMILES string and options and show an example result
+- Molecule preview page with a property summary
+- Project report, split into sections: executive summary, physicochemical properties, drug-likeness (QED, Lipinski violations), ADMET predictions, toxicity profile, target prediction, drug interactions and synthetic accessibility
+- Profile, settings and analytics pages
 
-## Application Structure
+## How it's put together
 
-- **Dashboard**: Overview of current projects and key metrics
-- **Projects**: Management of drug discovery projects
-- **Molecule Generator**: AI-based tool for generating new molecules
-- **Molecule Optimization**: Fine-tuning molecules for specific properties
-- **Molecule Preview**: 3D visualization of molecules and key characteristics
-- **Project Reports**: Detailed AI analysis of drug candidates
+Each page lives in `src/pages/` and keeps its sample data in a local array. The report page looks up its data by the `projectId` route parameter and passes each part to a dedicated component in `src/components/ProjectReport/`. The shape of that data is defined in `src/components/ProjectReport/types.ts`, which acts as the contract for the prediction API: the sample arrays can be replaced with fetched data without changing the report components.
 
-## Backend Integration Requirements
+## Stack
 
-### API Endpoints Needed
+React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui (Radix UI), React Router, TanStack Query, lucide-react icons.
 
-1. **Projects API**
-   - `GET /api/projects` - List all projects
-   - `GET /api/projects/:id` - Get project details
-   - `POST /api/projects` - Create new project
-   - `PUT /api/projects/:id` - Update project
-   - `DELETE /api/projects/:id` - Delete project
+## Running it locally
 
-2. **Molecules API**
-   - `GET /api/projects/:id/molecules` - List molecules for a project
-   - `GET /api/molecules/:id` - Get molecule details
-   - `POST /api/molecules/generate` - Generate new molecules
-   - `POST /api/molecules/optimize` - Optimize existing molecules
-   - `GET /api/molecules/:id/preview` - Get 3D visualization data
+Requires Node.js.
 
-3. **Reports API**
-   - `GET /api/projects/:id/report` - Get project report
-   - `GET /api/molecules/:id/report` - Get molecule report
-
-### Data Structures
-
-#### Project
-```typescript
-interface Project {
-  id: string;
-  name: string;
-  description: string;
-  targetProtein: string;
-  status: 'Planning' | 'In Progress' | 'On Hold' | 'Completed';
-  therapeuticArea: string;
-  collaborators: string[];
-  desiredProperties: {
-    solubility: 'High' | 'Medium' | 'Low';
-    bindingAffinity: 'High' | 'Medium' | 'Low';
-    toxicity: 'Low' | 'Medium' | 'High';
-    bioavailability: 'High' | 'Medium' | 'Low';
-  };
-  molecules: number;
-  lastUpdated: string;
-}
+```bash
+npm install
+npm run dev      # http://localhost:8080
+npm run build    # build to dist/
+npm run lint
 ```
 
-#### Molecule
-```typescript
-interface Molecule {
-  id: string;
-  projectId: string;
-  name: string;
-  smiles: string;
-  inchi: string;
-  molecularWeight: number;
-  logP: number;
-  hBondDonors: number;
-  hBondAcceptors: number;
-  rotatableBonds: number;
-  properties: {
-    solubility: string;
-    bindingAffinity: string;
-    toxicity: string;
-    bioavailability: string;
-    syntheticAccessibility: number;
-  };
-  targets: Array<{
-    name: string;
-    probability: number;
-    confidence: 'High' | 'Medium' | 'Low';
-  }>;
-  created: string;
-}
+No environment variables are needed.
+
+## Project structure
+
+```text
+src/
+  App.tsx                     routes
+  pages/                      one file per screen (Dashboard, NewProject, MoleculeGenerator,
+                              MoleculeOptimization, MoleculePreview, ProjectReport, ...)
+  components/
+    ProjectReport/            report sections and types.ts (report data model)
+    LoginForm, Navbar, Sidebar, Footer, EditProfileModal
+    ui/                       shadcn/ui components
+public/                       images and favicon
 ```
 
-#### Report
-```typescript
-interface Report {
-  id: string;
-  subjectId: string; // Project ID or Molecule ID
-  subjectType: 'project' | 'molecule';
-  executiveSummary: {
-    drugLikenessScore: number;
-    lipinskiViolations: number;
-    toxicityConcerns: number;
-    syntheticAccessibility: number;
-    bbbPermeability: string;
-    overallClassification: string;
-  };
-  physicochemicalProperties: {
-    // Properties as shown in the report
-  };
-  admetPredictions: {
-    // ADMET details
-  };
-  toxicityProfile: {
-    // Toxicity information
-  };
-  targetPrediction: Array<{
-    // Target information
-  }>;
-  drugInteractions: Array<{
-    // Interaction data
-  }>;
-  // Additional report sections
-  generated: string;
-}
-```
+## Next steps
 
-### Authentication
-
-The frontend is prepared to work with JWT-based authentication. Backend endpoints should:
-
-1. Implement token-based authentication
-2. Return appropriate headers for CORS
-3. Include role-based access control for different user types
-
-### 3D Molecule Visualization
-
-For molecule visualization, the frontend expects:
-- 3D coordinates in PDB or similar format
-- Or the ability to generate 3D structure from SMILES notation
-
-## Development Setup
-
-1. Clone the repository
-2. Install dependencies: `npm install`
-3. Start the development server: `npm run dev`
-4. Access the application at: `http://localhost:8080`
-
-## Next Steps for Backend Integration
-
-1. Implement the API endpoints described above
-2. Ensure proper error handling and response formats
-3. Document any changes or additional requirements
-4. Set up authentication and authorization
-5. Implement AI models for molecule generation and report creation
-
-## Contact
-
-For questions or further clarification, please reach out to the frontend development team.
+- Connect the report and molecule pages to the prediction models' API.
+- Add authentication and saved projects.
+- Add 3D molecule rendering on the preview page.
+- Add automated tests.
